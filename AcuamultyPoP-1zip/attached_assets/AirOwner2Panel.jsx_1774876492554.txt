@@ -1,0 +1,153 @@
+import { useState } from "react";
+import { useAccount, useReadContract, useWriteContract, useWaitForTransactionReceipt } from "wagmi";
+import { formatUnits, parseUnits, parseGwei, getAddress } from "viem";
+import { Link } from "react-router-dom";
+import { AIR_TOKEN_ADDRESS, AIR_STAKING_ADDRESS, AIR_STAKING_ABI, AIR_DECIMALS, AIR_SYMBOL } from "../config/air.js";
+import { ERC20_ABI } from "../config/simple_staking_abi.js";
+import "../styles/OwnerPanel.css";
+
+const MAXUINT256 = BigInt("0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff");
+const ZERO_ADDR  = getAddress("0x0000000000000000000000000000000000000000");
+const GAS = { gas: 400_000n, maxFeePerGas: parseGwei("0.001"), maxPriorityFeePerGas: parseGwei("0.001") };
+
+function fmt(val, dec = 18, dp = 4) {
+  if (val === undefined || val === null) return "—";
+  try { return parseFloat(formatUnits(BigInt(val.toString()), dec)).toFixed(dp); } catch { return "—"; }
+}
+
+export default function AirOwner2Panel() {
+  const { address, isConnected } = useAccount();
+  const userAddr = address ?? ZERO_ADDR;
+
+  const { data: owner1 }     = useReadContract({ address: AIR_STAKING_ADDRESS, abi: AIR_STAKING_ABI, functionName: "owner1",       query: { staleTime: 30000 } });
+  const { data: owner2 }     = useReadContract({ address: AIR_STAKING_ADDRESS, abi: AIR_STAKING_ABI, functionName: "owner2",       query: { staleTime: 30000 } });
+  const { data: rewardPool } = useReadContract({ address: AIR_STAKING_ADDRESS, abi: AIR_STAKING_ABI, functionName: "rewardPool",   query: { refetchInterval: 15000 } });
+  const { data: totalStaked }= useReadContract({ address: AIR_STAKING_ADDRESS, abi: AIR_STAKING_ABI, functionName: "totalStaked",  query: { refetchInterval: 15000 } });
+  const { data: aprBps }     = useReadContract({ address: AIR_STAKING_ADDRESS, abi: AIR_STAKING_ABI, functionName: "aprBps",       query: { refetchInterval: 60000 } });
+
+  const { data: tokenBalance, refetch: refetchBal }       = useReadContract({ address: AIR_TOKEN_ADDRESS, abi: ERC20_ABI, functionName: "balanceOf", args: [userAddr],                  query: { refetchInterval: 10000, enabled: !!address } });
+  const { data: allowance,    refetch: refetchAllowance } = useReadContract({ address: AIR_TOKEN_ADDRESS, abi: ERC20_ABI, functionName: "allowance", args: [userAddr, AIR_STAKING_ADDRESS], query: { refetchInterval: 10000, enabled: !!address } });
+
+  const { writeContractAsync, isPending } = useWriteContract();
+  const [hash, setHash] = useState(null);
+  const { isLoading: isConfirming } = useWaitForTransactionReceipt({ hash });
+  const [fundAmt, setFundAmt] = useState("");
+  const [msg, setMsg]         = useState("");
+
+  const busy = isPending || isConfirming;
+
+  const isOwner2 = !!(address && owner2 && address.toLowerCase() === owner2.toLowerCase());
+
+  const parsedAmt  = fundAmt ? (() => { try { return parseUnits(fundAmt, AIR_DECIMALS); } catch { return 0n; } })() : 0n;
+  const needsApproval = allowance !== undefined && parsedAmt > 0n && allowance < parsedAmt;
+
+  const exec = async (fn) => {
+    setMsg("");
+    try {
+      const tx = await fn();
+      setHash(tx);
+      setMsg("⏳ Transacción enviada...");
+      setTimeout(() => { refetchBal(); refetchAllowance(); setMsg(""); }, 7000);
+    } catch (e) { setMsg(`❌ ${e.shortMessage || e.message?.slice(0, 140)}`); }
+  };
+
+  if (!isConnected) return (
+    <div className="owner-locked">
+      <h2>🔒 Conecta tu wallet</h2>
+      <p>Necesitas conectar tu wallet para acceder al panel de owner2 del AIR Staking.</p>
+      <w3m-button />
+    </div>
+  );
+
+  if (!isOwner2 && owner2 && owner2 !== ZERO_ADDR) return (
+    <div className="owner-locked">
+      <h2>🔒 Sin Acceso</h2>
+      <p>Tu wallet <code>{address?.slice(0, 10)}...</code> no es el owner2 del AIR Staking.</p>
+      <p style={{ color: "var(--text-secondary)", fontSize: 14 }}>Owner2 asignado: <code>{owner2}</code></p>
+      <Link to="/" className="btn-secondary">Volver al Dashboard</Link>
+    </div>
+  );
+
+  if (!owner2 || owner2 === ZERO_ADDR) return (
+    <div className="owner-locked">
+      <h2>⚠️ Owner2 no asignado</h2>
+      <p>El AIR Staking no tiene un owner2 asignado todavía. El owner1 debe asignarlo primero en el panel de administración.</p>
+      <p style={{ color: "var(--text-secondary)", fontSize: 13 }}>Owner1: <code>{owner1}</code></p>
+      <Link to="/owner" className="btn-secondary">Ir al Panel Admin</Link>
+    </div>
+  );
+
+  return (
+    <div className="owner-panel">
+      <div className="owner-header">
+        <div>
+          <h1>👑 AIR Staking — Panel Owner2</h1>
+          <span className="primary-badge" style={{ background: "rgba(124,58,237,0.18)", color: "#a78bfa" }}>
+            💜 Owner2 del AIR Pool
+          </span>
+        </div>
+      </div>
+
+      <div className="tab-content" style={{ marginTop: 24 }}>
+        <div className="config-section">
+          <h3>💜 Panel de Fondeo AIR Staking</h3>
+          <p style={{ color: "var(--text-secondary)", marginBottom: 16, fontSize: 14 }}>
+            Como owner2 del AIR Staking puedes fondear el pool de recompensas con tokens AIR.
+            Recibirás el 30% de todas las comisiones de depósito, retiro y reclamo.
+          </p>
+
+          {msg && <div className={`staking-msg ${msg.startsWith("✅") ? "success" : msg.startsWith("❌") ? "error" : "info"}`}>{msg}</div>}
+
+          <div className="info-grid" style={{ marginBottom: 20 }}>
+            <div className="info-item"><label>Contrato AIR Staking</label><a href={`https://worldscan.org/address/${AIR_STAKING_ADDRESS}`} target="_blank" rel="noreferrer">{AIR_STAKING_ADDRESS}</a></div>
+            <div className="info-item"><label>APR actual</label><strong className="text-success">{aprBps !== undefined ? `${(Number(aprBps) / 100).toFixed(2)}%` : "—"}</strong></div>
+            <div className="info-item"><label>Pool de Recompensas</label><strong className="text-success">{fmt(rewardPool, AIR_DECIMALS)} AIR</strong></div>
+            <div className="info-item"><label>Total Stakeado</label><strong>{fmt(totalStaked, AIR_DECIMALS)} AIR</strong></div>
+            <div className="info-item"><label>Tu Balance AIR</label><strong>{fmt(tokenBalance, AIR_DECIMALS)} AIR</strong></div>
+            <div className="info-item"><label>Allowance al contrato</label><strong>{allowance !== undefined ? (allowance >= MAXUINT256 - 1n ? "Ilimitado ✅" : `${fmt(allowance, AIR_DECIMALS)} AIR`) : "—"}</strong></div>
+            <div className="info-item"><label>Tu dirección (owner2)</label><span style={{ fontSize: 12 }}>{address}</span></div>
+            <div className="info-item"><label>Owner1 (deployer)</label><span style={{ fontSize: 12 }}>{owner1}</span></div>
+          </div>
+
+          <div className="config-form">
+            <div className="form-group">
+              <label>Cantidad de AIR a fondear</label>
+              <small style={{ color: "var(--text-secondary)" }}>
+                Los tokens AIR se depositarán en el pool de recompensas del contrato.
+              </small>
+              <div className="input-row" style={{ marginTop: 8 }}>
+                <input
+                  type="number" min="0" placeholder="Cantidad AIR"
+                  value={fundAmt} onChange={e => setFundAmt(e.target.value)} disabled={busy}
+                />
+                <button className="btn-sm btn-secondary" onClick={() => tokenBalance && setFundAmt(fmt(tokenBalance, AIR_DECIMALS, 6))} disabled={!tokenBalance}>Max</button>
+              </div>
+
+              {needsApproval ? (
+                <button className="btn-primary btn-sm" style={{ marginTop: 10 }} disabled={busy}
+                  onClick={() => exec(() => writeContractAsync({ address: AIR_TOKEN_ADDRESS, abi: ERC20_ABI, functionName: "approve", args: [AIR_STAKING_ADDRESS, MAXUINT256], ...GAS }))}>
+                  {busy ? "⏳ Aprobando..." : "Aprobar AIR (ilimitado)"}
+                </button>
+              ) : (
+                <button className="btn-success btn-sm" style={{ marginTop: 10 }} disabled={busy || !fundAmt || parsedAmt === 0n}
+                  onClick={() => exec(() => writeContractAsync({ address: AIR_STAKING_ADDRESS, abi: AIR_STAKING_ABI, functionName: "fundPool", args: [parsedAmt], ...GAS }))}>
+                  {busy ? "⏳ Fondeando..." : `Fondear ${fundAmt || "0"} AIR`}
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div style={{ marginTop: 16, padding: "10px 14px", background: "rgba(124,58,237,0.08)", borderRadius: 8, fontSize: 13, color: "var(--text-secondary)" }}>
+            💜 Distribución de comisiones AIR: 30% → Owner1 · 30% → Owner2 (tú) · 40% → Pool de recompensas
+          </div>
+        </div>
+
+        <div style={{ marginTop: 20, display: "flex", gap: 12 }}>
+          <a href={`https://worldscan.org/address/${AIR_STAKING_ADDRESS}`} target="_blank" rel="noreferrer" className="btn-secondary">Ver contrato en Worldscan ↗</a>
+          <a href={`https://worldscan.org/token/${AIR_TOKEN_ADDRESS}`} target="_blank" rel="noreferrer" className="btn-secondary">Ver token AIR ↗</a>
+          <Link to="/staking" className="btn-secondary">Ver Staking Panel</Link>
+        </div>
+      </div>
+    </div>
+  );
+}

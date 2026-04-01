@@ -139,7 +139,7 @@ contract BTCH2OStaking {
 
         require(
             stakingToken.balanceOf(address(this)) >= totalStaked + feeBalance + netReward,
-            "BTCH2O: insufficient reward balance — owner must fund the contract"
+            "BTCH2O: insufficient reward balance - owner must fund the contract"
         );
 
         if (fee > 0) feeBalance += fee;

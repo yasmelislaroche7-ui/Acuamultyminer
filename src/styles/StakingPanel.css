@@ -284,6 +284,12 @@
   border-color: rgba(249,115,22,0.3);
 }
 
+.fire-label {
+  background: rgba(239,68,68,0.12);
+  color: #ef4444;
+  border-color: rgba(239,68,68,0.3);
+}
+
 .membership-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);

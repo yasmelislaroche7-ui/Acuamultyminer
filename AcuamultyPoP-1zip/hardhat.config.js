@@ -1,4 +1,5 @@
-require("@nomicfoundation/hardhat-toolbox");
+require("@nomicfoundation/hardhat-ethers");
+require("@nomicfoundation/hardhat-verify");
 require("dotenv").config();
 
 const PRIVATE_KEY = process.env.PRIVATE_KEY;
@@ -13,13 +14,6 @@ module.exports = {
           viaIR: true
         }
       },
-      {
-        version: "0.8.24",
-        settings: {
-          optimizer: { enabled: true, runs: 200 },
-          viaIR: true
-        }
-      }
     ]
   },
   networks: {
@@ -36,7 +30,7 @@ module.exports = {
   },
   etherscan: {
     apiKey: {
-      worldchain: process.env.ETHER_KEY || process.env.WORLD_APY_KEY || "placeholder"
+      worldchain: process.env.WORLD_APY || process.env.ETHER_KEY || process.env.WORLD_APY_KEY || "placeholder"
     },
     customChains: [
       {

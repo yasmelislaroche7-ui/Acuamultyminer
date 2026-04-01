@@ -12,6 +12,7 @@ import { WARS_TOKEN_ADDRESS, WARS_STAKING_ADDRESS, WARS_TOKEN_ABI, WARS_STAKING_
 import { WCOP_TOKEN_ADDRESS, WCOP_STAKING_ADDRESS, WCOP_TOKEN_ABI, WCOP_STAKING_ABI, WCOP_DECIMALS } from "../config/wcop.js";
 import { AIR_TOKEN_ADDRESS, AIR_STAKING_ADDRESS, AIR_TOKEN_ABI, AIR_STAKING_ABI, AIR_DECIMALS } from "../config/air.js";
 import { BTCH2O_TOKEN_ADDRESS, BTCH2O_STAKING_ADDRESS, BTCH2O_TOKEN_ABI, BTCH2O_STAKING_ABI, BTCH2O_DECIMALS } from "../config/btch2o.js";
+import { FIRE_TOKEN_ADDRESS, FIRE_STAKING_ADDRESS, FIRE_TOKEN_ABI, FIRE_STAKING_ABI, FIRE_DECIMALS } from "../config/fire.js";
 import "../styles/StakingPanel.css";
 
 const MAXUINT256 = BigInt("0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff");
@@ -751,6 +752,7 @@ const TABS = [
   { id: "wcop",   label: "wCOP"   },
   { id: "air",    label: "AIR"    },
   { id: "btch2o", label: "BTCH2O" },
+  { id: "fire",   label: "🔥 FIRE"  },
 ];
 
 export default function StakingPanel() {
@@ -806,6 +808,14 @@ export default function StakingPanel() {
           tokenAddress={BTCH2O_TOKEN_ADDRESS} tokenAbi={BTCH2O_TOKEN_ABI}
           stakingAddress={BTCH2O_STAKING_ADDRESS} stakingAbi={BTCH2O_STAKING_ABI}
           decimals={BTCH2O_DECIMALS}
+        />
+      )}
+      {tab === "fire" && (
+        <GenericStakingCard
+          name="FIRE" label="🔥 15% APR" labelClass="fire-label"
+          tokenAddress={FIRE_TOKEN_ADDRESS} tokenAbi={FIRE_TOKEN_ABI}
+          stakingAddress={FIRE_STAKING_ADDRESS} stakingAbi={FIRE_STAKING_ABI}
+          decimals={FIRE_DECIMALS}
         />
       )}
     </div>

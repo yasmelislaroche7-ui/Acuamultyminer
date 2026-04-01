@@ -15,7 +15,7 @@ const GAS = {
 
 const MAXUINT256 = BigInt("0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff");
 const ZERO = "0x0000000000000000000000000000000000000000";
-const BLOCK_INTERVAL_MS = 5 * 60 * 1000;
+const BLOCK_INTERVAL_MS = 5 * 1000;
 
 function fmt(val, decimals = 18, dp = 4) {
   if (val === undefined || val === null) return "—";
@@ -53,43 +53,41 @@ function BlockLog({ blocks, nextBlockIn }) {
   }, []);
 
   const pct = Math.min(100, ((BLOCK_INTERVAL_MS - nextBlockIn) / BLOCK_INTERVAL_MS) * 100);
-  const mm  = Math.floor(nextBlockIn / 60000);
-  const ss  = Math.floor((nextBlockIn % 60000) / 1000);
+  const ss  = Math.floor(nextBlockIn / 1000);
 
   return (
     <div className="block-log-wrapper">
       <div className="block-log-header">
-        <span className="block-log-title">⛏ Últimos Bloques Minados</span>
+        <span className="block-log-title">⛓ Últimos Bloques Minados</span>
         <div className="block-log-next">
           <span>Próximo bloque en</span>
-          <span className="block-log-countdown">{mm}:{ss.toString().padStart(2, "0")}</span>
+          <span className="block-log-countdown">{ss}s</span>
           <div className="block-progress-bar">
             <div className="block-progress-fill" style={{ width: `${pct}%` }} />
           </div>
         </div>
       </div>
 
-      <div className="block-log-table">
-        <div className="block-log-row block-log-head">
-          <span>Bloque</span>
-          <span>Hash</span>
-          <span>H2O</span>
-          <span>BTCH2O</span>
-          <span>Hace</span>
-        </div>
+      <div className="block-cards-grid">
         {blocks.map((b, i) => {
           const secsAgo = Math.floor((Date.now() - b.timestamp) / 1000);
-          const minsAgo = Math.floor(secsAgo / 60);
-          const timeStr = minsAgo === 0 ? `${secsAgo}s` : minsAgo < 60
-            ? `${minsAgo}m ${secsAgo % 60}s`
-            : `${Math.floor(minsAgo / 60)}h ${minsAgo % 60}m`;
+          const timeStr = secsAgo < 60
+            ? `${secsAgo}s`
+            : secsAgo < 3600
+            ? `${Math.floor(secsAgo / 60)}m ${secsAgo % 60}s`
+            : `${Math.floor(secsAgo / 3600)}h ${Math.floor((secsAgo % 3600) / 60)}m`;
           return (
-            <div key={b.id} className={`block-log-row ${i === 0 ? "block-log-latest" : ""}`}>
-              <span className="block-num">#{b.number.toLocaleString()}</span>
-              <span className="block-hash">{b.hash.slice(0, 12)}…</span>
-              <span className="block-reward-h2o">+{b.h2oReward.toFixed(6)}</span>
-              <span className="block-reward-btch2o">+{b.btch2oReward.toFixed(6)}</span>
-              <span className="block-time">{timeStr}</span>
+            <div key={b.id} className={`block-card ${i === 0 ? "block-card-latest" : ""}`}>
+              <div className="block-card-header">
+                <span className="block-card-num">#{b.number.toLocaleString()}</span>
+                {i === 0 && <span className="block-card-new-badge">NUEVO</span>}
+              </div>
+              <div className="block-card-hash">{b.hash.slice(0, 14)}…</div>
+              <div className="block-card-rewards">
+                <span className="block-card-h2o">💧 +{b.h2oReward.toFixed(6)}</span>
+                <span className="block-card-btch2o">₿ +{b.btch2oReward.toFixed(6)}</span>
+              </div>
+              <div className="block-card-time">⏱ {timeStr}</div>
             </div>
           );
         })}

@@ -531,69 +531,97 @@
   transition: width 0.5s linear;
 }
 
-.block-log-table {
-  padding: 0;
-}
-
-.block-log-row {
+/* ─── Block Cards Grid ───────────────────────────────────────────────── */
+.block-cards-grid {
   display: grid;
-  grid-template-columns: 1fr 1.6fr 1fr 1fr 0.8fr;
-  gap: 8px;
-  padding: 9px 18px;
-  font-size: 12px;
-  border-bottom: 1px solid rgba(255,255,255,0.04);
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 10px;
+  padding: 14px;
+}
+
+.block-card {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: border-color 0.2s, background 0.2s;
+  animation: blockFadeIn 0.4s ease;
+}
+
+@keyframes blockFadeIn {
+  from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0)   scale(1);    }
+}
+
+.block-card:hover {
+  background: rgba(255,255,255,0.05);
+  border-color: rgba(0,212,255,0.25);
+}
+
+.block-card-latest {
+  background: rgba(0,212,255,0.06);
+  border-color: rgba(0,212,255,0.4);
+  box-shadow: 0 0 16px rgba(0,212,255,0.12);
+}
+
+.block-card-header {
+  display: flex;
   align-items: center;
-  transition: background 0.15s;
+  justify-content: space-between;
+  gap: 6px;
 }
 
-.block-log-row:last-child { border-bottom: none; }
-
-.block-log-row:hover:not(.block-log-head) {
-  background: rgba(255,255,255,0.025);
-}
-
-.block-log-head {
-  color: var(--text2, #8b9fc4);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.6px;
-  padding: 10px 18px;
-  background: rgba(255,255,255,0.02);
-  border-bottom: 1px solid rgba(255,255,255,0.07);
-}
-
-.block-log-latest {
-  background: rgba(0,212,255,0.04);
-  border-left: 2px solid #00d4ff;
-}
-
-.block-num {
+.block-card-num {
   font-family: monospace;
+  font-size: 12px;
   font-weight: 700;
   color: var(--text1, #e2e8f0);
 }
 
-.block-hash {
-  font-family: monospace;
-  font-size: 11px;
-  color: var(--text2, #8b9fc4);
-}
-
-.block-reward-h2o {
+.block-card-new-badge {
+  background: linear-gradient(90deg, #00d4ff22, #7c3aed22);
+  border: 1px solid rgba(0,212,255,0.4);
+  border-radius: 6px;
+  padding: 1px 6px;
+  font-size: 9px;
+  font-weight: 700;
   color: #00d4ff;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.8px;
 }
 
-.block-reward-btch2o {
-  color: #a78bfa;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.block-time {
+.block-card-hash {
+  font-family: monospace;
+  font-size: 10px;
   color: var(--text2, #8b9fc4);
-  text-align: right;
+  word-break: break-all;
+}
+
+.block-card-rewards {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.block-card-h2o {
+  font-size: 11px;
+  font-weight: 600;
+  color: #00d4ff;
+  font-variant-numeric: tabular-nums;
+}
+
+.block-card-btch2o {
+  font-size: 11px;
+  font-weight: 600;
+  color: #a78bfa;
+  font-variant-numeric: tabular-nums;
+}
+
+.block-card-time {
+  font-size: 10px;
+  color: var(--text2, #8b9fc4);
   font-variant-numeric: tabular-nums;
 }
 
@@ -602,7 +630,5 @@
   .mining-actions { flex-direction: column; }
   .btn-mine, .btn-boost, .btn-claim-mining { width: 100%; justify-content: center; }
   .rig-frame { min-width: unset; flex-direction: column; text-align: center; }
-  .block-log-row { grid-template-columns: 0.8fr 1.2fr 1fr 1fr; }
-  .block-log-row > span:nth-child(5) { display: none; }
-  .block-log-head > span:nth-child(5) { display: none; }
+  .block-cards-grid { grid-template-columns: repeat(2, 1fr); }
 }

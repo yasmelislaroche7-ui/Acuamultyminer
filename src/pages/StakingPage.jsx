@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useAccount } from "wagmi";
 import StakingPanel from "../components/StakingPanel.jsx";
-import { useContractRead } from "../hooks/useContract.js";
 import { ACUA_STAKING_ADDRESS } from "../config/staking.js";
 import { USDC_TOKEN_ADDRESS,  USDC_STAKING_ADDRESS  } from "../config/usdc.js";
 import { WLD_TOKEN_ADDRESS,   WLD_STAKING_ADDRESS   } from "../config/wld.js";
@@ -9,6 +8,7 @@ import { WARS_TOKEN_ADDRESS,  WARS_STAKING_ADDRESS  } from "../config/wars.js";
 import { WCOP_TOKEN_ADDRESS,  WCOP_STAKING_ADDRESS  } from "../config/wcop.js";
 import { AIR_TOKEN_ADDRESS,   AIR_STAKING_ADDRESS   } from "../config/air.js";
 import { BTCH2O_TOKEN_ADDRESS, BTCH2O_STAKING_ADDRESS } from "../config/btch2o.js";
+import { FIRE_TOKEN_ADDRESS,   FIRE_STAKING_ADDRESS   } from "../config/fire.js";
 import { SUSHI_TOKEN_ADDRESS, SUSHI_STAKING_ADDRESS } from "../config/sushi.js";
 import { TIME_TOKEN_ADDRESS,  TIME_STAKING_ADDRESS  } from "../config/time.js";
 import "../styles/StakingPage.css";
@@ -51,6 +51,7 @@ const TOKEN_ADDRESSES = [
   { name: "wCOP",        token: WCOP_TOKEN_ADDRESS,       staking: WCOP_STAKING_ADDRESS    },
   { name: "AIR",         token: AIR_TOKEN_ADDRESS,        staking: AIR_STAKING_ADDRESS     },
   { name: "BTCH2O",      token: BTCH2O_TOKEN_ADDRESS,     staking: BTCH2O_STAKING_ADDRESS  },
+  { name: "🔥 FIRE",     token: FIRE_TOKEN_ADDRESS,       staking: FIRE_STAKING_ADDRESS    },
 ];
 
 function TokenAddressesSection() {
@@ -182,8 +183,6 @@ export default function StakingPage() {
       <div className="staking-panels-grid">
         <StakingPanel />
       </div>
-
-      <PositionsSection />
 
       <TokenAddressesSection />
     </div>
